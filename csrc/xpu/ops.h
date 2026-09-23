@@ -490,3 +490,29 @@ void vmm_unmap(int64_t ptr, int64_t size);
 void vmm_release(int64_t handle);
 torch::Tensor
 vmm_tensor_from_ptr(int64_t ptr, int64_t num_bytes, int64_t device_index);
+
+// W8A8 INT8 GEMM + per-token quantizer used by the INT8 lm_head path
+// for the INT8 lm_head path in vLLM (VLLM_XPU_LM_HEAD_INT8).
+torch::Tensor int8_gemm_w8a8(
+    const torch::Tensor& A,
+    const torch::Tensor& A_scale,
+    const torch::Tensor& B,
+    const torch::Tensor& B_scale,
+    std::optional<c10::ScalarType> out_dtype,
+    const std::optional<torch::Tensor>& bias);
+
+torch::Tensor int8_gemm_w8a8_out(
+    const torch::Tensor& A,
+    const torch::Tensor& A_scale,
+    const torch::Tensor& B,
+    const torch::Tensor& B_scale,
+    torch::Tensor& output,
+    const std::optional<torch::Tensor>& bias);
+
+std::tuple<torch::Tensor, torch::Tensor> per_token_quant_int8_xpu(
+    const torch::Tensor& x);
+
+std::tuple<torch::Tensor, torch::Tensor> per_token_quant_int8_xpu_out(
+    const torch::Tensor& x,
+    torch::Tensor& q,
+    torch::Tensor& scales);
